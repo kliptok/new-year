@@ -2,6 +2,28 @@
 (() => {
   'use strict';
 
+  // Декоративный снегопад на всех страницах сайта
+  if (!document.getElementById('snowfall') &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const snowLayer = document.createElement('div');
+    snowLayer.id = 'snowfall';
+    snowLayer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(snowLayer);
+
+    for (let i = 0; i < 65; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'snowflake';
+      flake.style.setProperty('--snow-left', `${Math.random() * 100}%`);
+      flake.style.setProperty('--snow-size', `${2 + Math.random() * 4}px`);
+      flake.style.setProperty('--snow-opacity', `${0.35 + Math.random() * 0.6}`);
+      flake.style.setProperty('--snow-duration', `${8 + Math.random() * 13}s`);
+      flake.style.setProperty('--snow-delay', `${-Math.random() * 20}s`);
+      flake.style.setProperty('--snow-drift', `${-45 + Math.random() * 90}px`);
+      snowLayer.appendChild(flake);
+    }
+  }
+
+
   const cfg = window.KLIPTOK_CONFIG || {};
   const api = (cfg.API_URL || '').trim();
   const idKey = 'kliptok_vk_id';
