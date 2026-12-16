@@ -27,10 +27,12 @@
   const cfg = window.KLIPTOK_CONFIG || {};
   const api = (cfg.API_URL || '').trim();
   const idKey = 'kliptok_vk_id';
+  const genderKey = 'kliptok_player_gender';
 
   const $ = (selector) => document.querySelector(selector);
 
   let playerId = sessionStorage.getItem(idKey) || '';
+  let playerGender = sessionStorage.getItem(genderKey) || '';
   let tasks = [];
   const progress = {};
 
@@ -48,7 +50,9 @@
   /* При открытии регистрации завершаем предыдущую сессию */
   if ($('#register-form')) {
     sessionStorage.removeItem(idKey);
+    sessionStorage.removeItem(genderKey);
     playerId = '';
+    playerGender = '';
   }
 
   /* Проверка адреса API */
@@ -157,6 +161,9 @@
     const idLabel = $('#player-id');
     if (idLabel) idLabel.textContent = playerId || 'Не зарегистрирован';
 
+    const genderLabel = $('#player-gender');
+    if (genderLabel) genderLabel.textContent = playerGender || 'Не указано';
+
     const { done, review } = counts();
 
     if ($('#cabinet-completed')) {
@@ -194,6 +201,29 @@
     }
   }
 
+  /* Пол персонажа из строки участника, возвращённой API */
+  function genderFromPlayer(player) {
+    if (!player || typeof player !== 'object') return '';
+
+    const normalize = value => String(value ?? '')
+      .trim()
+      .toLowerCase()
+      .replace(/ё/g, 'е')
+      .replace(/[\\s_]+/g, '');
+
+    const aliases = new Set([
+      'gender', 'sex', 'пол', 'полперсонажа', 'genderперсонажа'
+    ]);
+
+    for (const [key, value] of Object.entries(player)) {
+      if (aliases.has(normalize(key)) && value != null && String(value).trim()) {
+        return String(value).trim();
+      }
+    }
+
+    return '';
+  }
+
   /* Вход участника */
   const registrationForm = $('#register-form');
 
@@ -229,7 +259,13 @@
         }
 
         playerId = String(result.player.id);
+        playerGender = genderFromPlayer(result.player);
         sessionStorage.setItem(idKey, playerId);
+        if (playerGender) {
+          sessionStorage.setItem(genderKey, playerGender);
+        } else {
+          sessionStorage.removeItem(genderKey);
+        }
 
         message(output, 'Вход выполнен!', true);
         location.href = 'cabinet.html';
@@ -251,6 +287,7 @@
   if (changeButton) {
     changeButton.addEventListener('click', () => {
       sessionStorage.removeItem(idKey);
+      sessionStorage.removeItem(genderKey);
       location.href = 'register.html';
     });
   }

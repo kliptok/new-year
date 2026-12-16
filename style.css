@@ -46,3 +46,4 @@ textarea{width:100%;background:#100e22;border:1px solid #a98bff66;padding:14px;c
 @media (prefers-reduced-motion: reduce) {
   #snowfall { display: none; }
 }
+\n/* Пол персонажа в профиле */\n.player-gender{margin-top:-10px}\n
