@@ -201,27 +201,13 @@
     }
   }
 
-  /* Пол персонажа из строки участника, возвращённой API */
+  /* Пол персонажа из ответа Google Apps Script (player.gender) */
   function genderFromPlayer(player) {
     if (!player || typeof player !== 'object') return '';
 
-    const normalize = value => String(value ?? '')
-      .trim()
-      .toLowerCase()
-      .replace(/ё/g, 'е')
-      .replace(/[\\s_]+/g, '');
-
-    const aliases = new Set([
-      'gender', 'sex', 'пол', 'полперсонажа', 'genderперсонажа'
-    ]);
-
-    for (const [key, value] of Object.entries(player)) {
-      if (aliases.has(normalize(key)) && value != null && String(value).trim()) {
-        return String(value).trim();
-      }
-    }
-
-    return '';
+    // Основное имя поля задаётся в Google Apps Script.
+    const value = player.gender ?? player.Gender ?? player.sex ?? player['Пол персонажа'] ?? player['пол'];
+    return value == null ? '' : String(value).trim();
   }
 
   /* Вход участника */
