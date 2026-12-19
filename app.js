@@ -1,3 +1,4 @@
+
 (() => {
   'use strict';
 
@@ -22,6 +23,7 @@
     }
   }
 
+
   const cfg = window.KLIPTOK_CONFIG || {};
   const api = (cfg.API_URL || '').trim();
   const idKey = 'kliptok_vk_id';
@@ -33,7 +35,6 @@
   let playerGender = sessionStorage.getItem(genderKey) || '';
   let tasks = [];
   const progress = {};
-  let playerIsFull = false;
 
   const statusText = {
     pending: 'Не отправлено',
@@ -100,14 +101,11 @@
 
   /* Статус задания */
   function statusFor(number) {
-    if (playerIsFull) return 'Выполнено';
     return progress[number]?.status || 'Не отправлено';
   }
 
   /* Подсчёт выполненных и проверяемых */
   function counts() {
-    if (playerIsFull) return { done: 12, review: 0 };
-
     let done = 0;
     let review = 0;
 
@@ -207,9 +205,8 @@
   function genderFromPlayer(player) {
     if (!player || typeof player !== 'object') return '';
 
-    const value = player.gender ?? player.Gender ?? player.sex ??
-      player['Пол персонажа'] ?? player['пол'];
-
+    // Основное имя поля задаётся в Google Apps Script.
+    const value = player.gender ?? player.Gender ?? player.sex ?? player['Пол персонажа'] ?? player['пол'];
     return value == null ? '' : String(value).trim();
   }
 
@@ -249,9 +246,7 @@
 
         playerId = String(result.player.id);
         playerGender = genderFromPlayer(result.player);
-
         sessionStorage.setItem(idKey, playerId);
-
         if (playerGender) {
           sessionStorage.setItem(genderKey, playerGender);
         } else {
@@ -305,8 +300,7 @@
 
         if (notice) {
           notice.hidden = false;
-          notice.textContent =
-            'Задание пока не загружено. Обновите страницу чуть позже.';
+          notice.textContent = 'Задание пока не загружено. Обновите страницу чуть позже.';
         }
 
         return;
@@ -378,7 +372,10 @@
     });
   }
 
-  /* Загрузка заданий */
+  /* =====================================================
+     НЕЗАВИСИМАЯ ЗАГРУЗКА ЗАДАНИЙ И ПРОГРЕССА
+     ===================================================== */
+
   async function loadTasks() {
     try {
       const response = await get('tasks');
@@ -405,7 +402,6 @@
     }
   }
 
-  /* Загрузка прогресса */
   async function loadProgress() {
     if (!playerId) return;
 
@@ -417,11 +413,6 @@
       if (!Array.isArray(response.items)) {
         throw new Error('Сервер вернул некорректный прогресс.');
       }
-
-      // Получаем значение чекбокса «Фулл» из Google Apps Script.
-      playerIsFull = [
-        true, 1, '1', 'true', 'TRUE', 'да', 'ДА', 'yes', 'YES', 'on'
-      ].includes(response.full);
 
       Object.keys(progress).forEach(key => delete progress[key]);
 
