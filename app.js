@@ -37,14 +37,13 @@
   const progress = {};
 
   const statusText = {
-    pending: 'Не отправлено',
-    review: 'На проверке',
     complete: 'Выполнено',
-    rejected: 'Отклонено',
-    'Не отправлено': 'Не отправлено',
-    'На проверке': 'На проверке',
     'Выполнено': 'Выполнено',
-    'Отклонено': 'Отклонено'
+    incomplete: 'Не выполнено',
+    'Не выполнено': 'Не выполнено',
+    'Не отправлено': 'Не выполнено',
+    'На проверке': 'Не выполнено',
+    'Отклонено': 'Не выполнено'
   };
 
   /* При открытии регистрации завершаем предыдущую сессию */
@@ -101,7 +100,7 @@
 
   /* Статус задания */
   function statusFor(number) {
-    return progress[number]?.status || 'Не отправлено';
+    return progress[number]?.status === 'Выполнено' ? 'Выполнено' : 'Не выполнено';
   }
 
   /* Подсчёт выполненных и проверяемых */
@@ -338,7 +337,7 @@
       const statusElement = $('#task-status');
 
       if (statusElement) {
-        statusElement.textContent = statusText[status] || status;
+        statusElement.textContent = statusText[status] || 'Не выполнено';
         statusElement.className =
           `status-${String(status).toLowerCase().replace(/[^a-zа-яё]/g, '')}`;
       }
@@ -433,8 +432,10 @@
 
   /* Запуск */
   (async function init() {
-    await loadTasks();
-    await loadProgress();
+    await Promise.all([
+      loadTasks(),
+      loadProgress()
+    ]);
 
     updateTree();
     updateCabinet();
